@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lamborghini Urus — Interactive 3D Studio Showroom</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #07080a;
+      --panel: rgba(12, 14, 18, 0.82);
+      --panel-border: rgba(255, 255, 255, 0.09);
+      --accent: #eab308;
+      --accent-glow: rgba(234, 179, 8, 0.35);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #viewport {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 50% 42%, #181c24 0%, #090b0f 58%, #040507 100%);
+    }
+
+    /* Top Header Bar */
+    .topbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 68px;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: linear-gradient(180deg, rgba(5, 6, 8, 0.92) 0%, rgba(5, 6, 8, 0) 100%);
+      z-index: 20;
+      pointer-events: none;
+    }
+    .topbar > * { pointer-events: auto; }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand-hex {
+      width: 34px; height: 34px;
+      display: grid; place-items: center;
+      background: linear-gradient(135deg, #facc15, #b45309);
+      clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      color: #090a0c;
+      letter-spacing: 0.04em;
+    }
+    .brand-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-weight: 700;
+      font-size: 20px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      line-height: 1.05;
+    }
+    .brand-sub {
+      font-size: 11px;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-top: 2px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(14px);
+      padding: 4px;
+      border-radius: 999px;
+    }
+    .nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .nav-btn:hover { color: #fff; }
+    .nav-btn.active {
+      background: var(--accent);
+      color: #090a0c;
+      box-shadow: 0 0 18px var(--accent-glow);
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .icon-btn {
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--panel-border);
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.2s ease;
+    }
+    .icon-btn:hover {
+      border-color: rgba(234, 179, 8, 0.55);
+      color: var(--accent);
+    }
+    .icon-btn.active {
+      border-color: var(--accent);
+      background: rgba(234, 179, 8, 0.14);
+      color: var(--accent);
+    }
+
+    /* Left Configurator Panel (3D Mode) */
+    .side-panel {
+      position: fixed;
+      left: 24px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 248px;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(16px);
+      border-radius: 14px;
+      padding: 18px;
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .side-panel.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-18px, -50%);
+    }
+
+    .section-label {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .paint-name {
+      color: var(--accent);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+    }
+
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+    .swatch {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.18);
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .swatch:hover { transform: scale(1.14); }
+    .swatch.active {
+      border-color: #fff;
+      box-shadow: 0 0 0 2px var(--accent);
+      transform: scale(1.12);
+    }
+
+    .cam-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .cam-btn {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.03);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .cam-btn:hover {
+      background: rgba(234, 179, 8, 0.12);
+      border-color: rgba(234, 179, 8, 0.45);
+    }
+    .cam-btn.active {
+      background: rgba(234, 179, 8, 0.2);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .toggle-row {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .toggle-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.03);
+      color: var(--text);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .toggle-btn:hover { border-color: rgba(255,255,255,0.22); }
+    .pill {
+      width: 30px; height: 16px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.14);
+      position: relative;
+      transition: background 0.2s ease;
+    }
+    .pill::after {
+      content: '';
+      position: absolute;
+      top: 2px; left: 2px;
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.2s ease;
+    }
+    .toggle-btn.on .pill { background: var(--accent); }
+    .toggle-btn.on .pill::after { transform: translateX(14px); background: #090a0c; }
+
+    /* Bottom Telemetry Strip */
+    .bottom-hud {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      padding: 12px 26px;
+      border-radius: 999px;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      backdrop-filter: blur(14px);
+      z-index: 15;
+      transition: opacity 0.25s ease;
+    }
+    .bottom-hud.hidden { opacity: 0; pointer-events: none; }
+    .stat { text-align: center; }
+    .stat-val {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 0.04em;
+    }
+    .stat-val span { color: var(--accent); font-size: 13px; margin-left: 2px; }
+    .stat-lbl {
+      font-size: 9px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .stat-div {
+      width: 1px; height: 26px;
+      background: rgba(255,255,255,0.1);
+    }
+
+    .hint-badge {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: var(--panel);
+      border: 1px solid var(--panel-border);
+      font-size: 11px;
+      color: var(--muted);
+      z-index: 15;
+    }
+
+    /* Loading Overlay */
+    #loader {
+      position: fixed;
+      inset: 0;
+      background: #060709;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      z-index: 50;
+      transition: opacity 0.45s ease;
+    }
+    #loader.done { opacity: 0; pointer-events: none; }
+    .loader-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+    }
+    .progress-track {
+      width: 240px; height: 3px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #ca8a04, #facc15);
+      transition: width 0.2s ease;
+    }
+    .loader-sub {
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    /* Fullscreen Studio Gallery View */
+    #gallery-view, #specs-view {
+      position: fixed;
+      inset: 0;
+      padding: 86px 36px 36px;
+      background: rgba(6, 7, 10, 0.96);
+      backdrop-filter: blur(20px);
+      overflow-y: auto;
+      z-index: 18;
+      display: none;
+    }
+    #gallery-view.open, #specs-view.open { display: block; }
+
+    .gallery-header {
+      max-width: 1380px;
+      margin: 0 auto 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 1px solid var(--panel-border);
+      padding-bottom: 16px;
+    }
+    .gallery-header h2 {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 28px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    .gallery-header p { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+    .gallery-grid {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+      gap: 20px;
+    }
+    .shot-card {
+      background: #0e1015;
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .shot-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(234, 179, 8, 0.55);
+      box-shadow: 0 18px 40px rgba(0,0,0,0.65);
+    }
+    .shot-card img {
+      width: 100%;
+      aspect-ratio: 16/9;
+      object-fit: cover;
+      display: block;
+    }
+    .shot-meta {
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .shot-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .shot-res {
+      font-size: 11px;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+    }
+
+    /* Lightbox */
+    #lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 4, 6, 0.96);
+      z-index: 60;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    #lightbox.open { display: flex; }
+    #lightbox img {
+      max-width: 94vw;
+      max-height: 82vh;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.12);
+      box-shadow: 0 24px 80px rgba(0,0,0,0.85);
+    }
+    .lb-bar {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .lb-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 18px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    /* Specs Grid */
+    .specs-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+    }
+    .spec-card {
+      background: #0d1016;
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 22px;
+    }
+    .spec-card h3 {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 16px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--panel-border);
+    }
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      font-size: 13px;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .spec-row:last-child { border-bottom: none; }
+    .spec-row span:first-child { color: var(--muted); }
+    .spec-row span:last-child { font-weight: 600; color: #fff; text-align: right; }
+
+    @media (max-width: 820px) {
+      .side-panel {
+        left: 12px; right: 12px; bottom: 12px; top: auto;
+        transform: none; width: auto;
+        padding: 12px 14px; gap: 12px;
+      }
+      .side-panel.hidden { transform: translateY(20px); }
+      .bottom-hud, .hint-badge { display: none; }
+      .topbar { padding: 0 14px; }
+      .brand-sub { display: none; }
+      .top-actions { display: none; }
+      .gallery-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="loader">
+    <div class="brand-hex" style="width:52px;height:52px;font-size:24px;">U</div>
+    <div class="loader-title">Lamborghini Urus</div>
+    <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="loader-sub" id="loader-sub">Loading 3D Studio Model...</div>
+  </div>
+
+  <div id="viewport"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-hex">U</div>
+      <div>
+        <div class="brand-title">Lamborghini Urus</div>
+        <div class="brand-sub">Studio Edition &middot; 23&quot; Taigete Spec</div>
+      </div>
+    </div>
+
+    <nav class="nav-tabs">
+      <button class="nav-btn active" data-tab="3d">3D Showroom</button>
+      <button class="nav-btn" data-tab="gallery">Studio Gallery (8)</button>
+      <button class="nav-btn" data-tab="specs">Specifications</button>
+    </nav>
+
+    <div class="top-actions">
+      <button class="icon-btn" id="btn-reset" title="Reset camera view">Reset View</button>
+      <button class="icon-btn" id="btn-fullscreen" title="Toggle fullscreen">Fullscreen</button>
+    </div>
+  </header>
+
+  <aside class="side-panel" id="side-panel">
+    <div>
+      <div class="section-label">
+        <span>Ad Personam Paint</span>
+        <span class="paint-name" id="paint-name">Giallo Auge</span>
+      </div>
+      <div class="swatch-grid" id="swatch-grid"></div>
+    </div>
+
+    <div>
+      <div class="section-label"><span>Camera Angles</span></div>
+      <div class="cam-grid" id="cam-grid">
+        <button class="cam-btn active" data-cam="front34">Front 3/4</button>
+        <button class="cam-btn" data-cam="rear34">Rear 3/4</button>
+        <button class="cam-btn" data-cam="side">Side Profile</button>
+        <button class="cam-btn" data-cam="front">Direct Front</button>
+        <button class="cam-btn" data-cam="rear">Direct Rear</button>
+        <button class="cam-btn" data-cam="wheel">Wheel &amp; Brake</button>
+        <button class="cam-btn" data-cam="interior">Cockpit</button>
+        <button class="cam-btn" data-cam="top">Top View</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-label"><span>Studio Controls</span></div>
+      <div class="toggle-row">
+        <button class="toggle-btn on" id="toggle-rotate">
+          <span>Turntable Rotation</span><span class="pill"></span>
+        </button>
+        <button class="toggle-btn on" id="toggle-lights">
+          <span>Y-LED DRL &amp; Taillights</span><span class="pill"></span>
+        </button>
+        <button class="toggle-btn" id="toggle-wire">
+          <span>Mesh Wireframe</span><span class="pill"></span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="bottom-hud" id="bottom-hud">
+    <div class="stat"><div class="stat-val">666<span>CV</span></div><div class="stat-lbl">4.0L V8 Biturbo</div></div>
+    <div class="stat-div"></div>
+    <div class="stat"><div class="stat-val">3.5<span>s</span></div><div class="stat-lbl">0&ndash;100 km/h</div></div>
+    <div class="stat-div"></div>
+    <div class="stat"><div class="stat-val">305<span>km/h</span></div><div class="stat-lbl">Top Speed</div></div>
+    <div class="stat-div"></div>
+    <div class="stat"><div class="stat-val">440<span>mm</span></div><div class="stat-lbl">Carbon-Ceramic Front</div></div>
+    <div class="stat-div"></div>
+    <div class="stat"><div class="stat-val">23<span>&quot;</span></div><div class="stat-lbl">Taigete Forged Alloy</div></div>
+  </div>
+
+  <div class="hint-badge" id="hint-badge">Drag to orbit &middot; Scroll to zoom &middot; Right-drag to pan</div>
+
+  <!-- 2560x1440 Studio Photography Gallery -->
+  <section id="gallery-view">
+    <div class="gallery-header">
+      <div>
+        <h2>Commercial Studio Renders</h2>
+        <p>Eight 2560 &times; 1440 studio photographs captured directly from the master 3D vehicle scene. Click any frame to inspect full resolution.</p>
+      </div>
+    </div>
+    <div class="gallery-grid" id="gallery-grid"></div>
+  </section>
+
+  <!-- Specifications View -->
+  <section id="specs-view">
+    <div class="gallery-header">
+      <div>
+        <h2>Lamborghini Urus &mdash; Technical Specifications</h2>
+        <p>Real-world vehicle dimensions and factory configuration modeled to millimeter accuracy.</p>
+      </div>
+    </div>
+    <div class="specs-wrap">
+      <div class="spec-card">
+        <h3>Exterior Dimensions</h3>
+        <div class="spec-row"><span>Overall Length</span><span>5,112 mm</span></div>
+        <div class="spec-row"><span>Width (Excl. Mirrors)</span><span>2,016 mm</span></div>
+        <div class="spec-row"><span>Width (Incl. Mirrors)</span><span>2,181 mm</span></div>
+        <div class="spec-row"><span>Height (Corsa Stance)</span><span>1,625 mm</span></div>
+        <div class="spec-row"><span>Wheelbase</span><span>3,003 mm</span></div>
+        <div class="spec-row"><span>Front / Rear Track</span><span>1,695 / 1,710 mm</span></div>
+      </div>
+      <div class="spec-card">
+        <h3>Wheels, Tires &amp; Brakes</h3>
+        <div class="spec-row"><span>Alloy Wheels</span><span>23&quot; Taigete Diamond-Cut</span></div>
+        <div class="spec-row"><span>Front Wheel / Tire</span><span>10.0J &times; 23 &middot; 285/35 ZR23</span></div>
+        <div class="spec-row"><span>Rear Wheel / Tire</span><span>11.5J &times; 23 &middot; 325/30 ZR23</span></div>
+        <div class="spec-row"><span>Tire Specification</span><span>Pirelli P Zero (L)</span></div>
+        <div class="spec-row"><span>Front Carbon-Ceramic</span><span>440 &times; 40 mm &middot; 10-Piston</span></div>
+        <div class="spec-row"><span>Rear Carbon-Ceramic</span><span>370 &times; 30 mm &middot; 6-Piston</span></div>
+      </div>
+      <div class="spec-card">
+        <h3>Powertrain &amp; Cockpit</h3>
+        <div class="spec-row"><span>Engine</span><span>4.0L V8 Twin-Turbo</span></div>
+        <div class="spec-row"><span>Maximum Power</span><span>666 CV (490 kW)</span></div>
+        <div class="spec-row"><span>Maximum Torque</span><span>850 Nm @ 2,300 rpm</span></div>
+        <div class="spec-row"><span>Interior Trim</span><span>Nero Ade &amp; Giallo Taurus</span></div>
+        <div class="spec-row"><span>Seat Quilting</span><span>Q-Citura Hexagonal Stitch</span></div>
+        <div class="spec-row"><span>Cockpit Controls</span><span>Tamburo ANIMA + Dual LIS</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lightbox -->
+  <div id="lightbox">
+    <img id="lb-img" src="" alt="" />
+    <div class="lb-bar">
+      <button class="icon-btn" id="lb-prev">&larr; Prev</button>
+      <div class="lb-title" id="lb-title"></div>
+      <button class="icon-btn" id="lb-next">Next &rarr;</button>
+      <a class="icon-btn" id="lb-download" download>Download 2560&times;1440</a>
+      <button class="icon-btn" id="lb-close">Close</button>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    const PAINTS = [
+      { name: 'Giallo Auge',      hex: '#eab308', color: 0xee9c04, metal: 0.62, rough: 0.14 },
+      { name: 'Verde Mantis',     hex: '#65d119', color: 0x4db80e, metal: 0.56, rough: 0.15 },
+      { name: 'Arancio Borealis', hex: '#f96008', color: 0xe64804, metal: 0.62, rough: 0.14 },
+      { name: 'Blu Eleos',        hex: '#1d4ed8', color: 0x1644c2, metal: 0.68, rough: 0.14 },
+      { name: 'Rosso Mars',       hex: '#dc2626', color: 0xc21212, metal: 0.60, rough: 0.14 },
+      { name: 'Grigio Telesto',   hex: '#64748b', color: 0x4b5563, metal: 0.48, rough: 0.18 },
+      { name: 'Nero Noctis',      hex: '#14161a', color: 0x0b0c0f, metal: 0.45, rough: 0.10 },
+    ];
+
+    const SHOTS = [
+      { id: '01_Front_ThreeQuarter',        title: '01 — Front Three-Quarter Hero' },
+      { id: '02_Rear_ThreeQuarter',         title: '02 — Rear Three-Quarter Hero' },
+      { id: '03_Side_Profile',              title: '03 — Full Side Profile' },
+      { id: '04_Direct_Front',              title: '04 — Direct Front Fascia' },
+      { id: '05_Direct_Rear',               title: '05 — Direct Rear & Quad Exhausts' },
+      { id: '06_CloseUp_Wheels_Brakes',     title: '06 — 23" Taigete Wheel & Carbon-Ceramic Brake' },
+      { id: '07_Interior_Cockpit',          title: '07 — Luxury Cockpit & Tamburo Console' },
+      { id: '08_CloseUp_Headlights_Grille', title: '08 — Y-LED Headlights & 3D Honeycomb Grille' },
+    ];
+
+    // Note: Blender (+Y forward, +Z up) maps in glTF to (-Z forward, +Y up)!
+    const CAM_PRESETS = {
+      front34:  { pos: [-4.6, 1.45, -4.9], target: [0.0, 0.72, -0.05] },
+      rear34:   { pos: [ 4.6, 1.45,  4.9], target: [0.0, 0.72,  0.05] },
+      side:     { pos: [-7.2, 0.95,  0.0], target: [0.0, 0.78,  0.00] },
+      front:    { pos: [ 0.0, 1.05, -6.2], target: [0.0, 0.74,  0.00] },
+      rear:     { pos: [ 0.0, 1.05,  6.2], target: [0.0, 0.74,  0.00] },
+      wheel:    { pos: [-2.35, 0.50, -1.95], target: [-0.85, 0.40, -1.50] },
+      interior: { pos: [ 0.08, 1.15,  0.46], target: [-0.14, 0.86, -0.54] },
+      top:      { pos: [-0.2, 6.8,  -1.6], target: [0.0, 0.50,  0.00] },
+    };
+
+    // Setup Renderer & Scene
+    const container = document.getElementById('viewport');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    container.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x06070a);
+    scene.fog = new THREE.FogExp2(0x06070a, 0.032);
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.85;
+
+    const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.04, 120);
+    camera.position.set(...CAM_PRESETS.front34.pos);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.maxPolarAngle = Math.PI * 0.492;
+    controls.minDistance = 0.55;
+    controls.maxDistance = 15.0;
+    controls.target.set(...CAM_PRESETS.front34.target);
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.65;
+
+    // Cinematic Studio Lighting
+    const overhead = new THREE.RectAreaLight ? null : null;
+    const keyLight = new THREE.DirectionalLight(0xfff7e6, 2.2);
+    keyLight.position.set(-6, 7, -6);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(2048, 2048);
+    keyLight.shadow.camera.near = 1;
+    keyLight.shadow.camera.far = 26;
+    keyLight.shadow.camera.left = -4.5;
+    keyLight.shadow.camera.right = 4.5;
+    keyLight.shadow.camera.top = 4.5;
+    keyLight.shadow.camera.bottom = -4.5;
+    keyLight.shadow.bias = -0.0005;
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0xcfe0ff, 1.5);
+    rimLight.position.set(6, 5, 6);
+    scene.add(rimLight);
+
+    const topLight = new THREE.SpotLight(0xffffff, 36, 24, Math.PI * 0.36, 0.7, 1.2);
+    topLight.position.set(0, 7.5, 0);
+    scene.add(topLight);
+
+    const cabinLight = new THREE.PointLight(0xffeed4, 1.8, 3.2);
+    cabinLight.position.set(0, 1.35, 0.1);
+    scene.add(cabinLight);
+
+    // Reflective Dark Studio Floor + Subtle Grid Ring
+    const floorGeo = new THREE.CircleGeometry(28, 72);
+    const floorMat = new THREE.MeshStandardMaterial({
+      color: 0x0b0d12,
+      roughness: 0.22,
+      metalness: 0.55,
+    });
+    const floor = new THREE.Mesh(floorGeo, floorMat);
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    const ringGeo = new THREE.RingGeometry(3.25, 3.28, 96);
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0xeab308, transparent: true, opacity: 0.22, side: THREE.DoubleSide });
+    const ring = new THREE.Mesh(ringGeo, ringMat);
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.003;
+    scene.add(ring);
+
+    // Load Draco-Compressed Lamborghini Urus GLB
+    let carRoot = null;
+    const paintMaterials = [];
+    const ledMaterials = [];
+    const allMeshes = [];
+
+    const dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/draco/gltf/');
+    const loader = new GLTFLoader();
+    loader.setDRACOLoader(dracoLoader);
+
+    const progressEl = document.getElementById('progress-fill');
+    const loaderSub = document.getElementById('loader-sub');
+
+    loader.load(
+      './models/lamborghini_urus.glb',
+      (gltf) => {
+        carRoot = gltf.scene;
+        carRoot.traverse((child) => {
+          if (child.isMesh) {
+            child.castShadow = true;
+            child.receiveShadow = true;
+            allMeshes.push(child);
+            const mats = Array.isArray(child.material) ? child.material : [child.material];
+            mats.forEach((m) => {
+              if (!m) return;
+              if (m.name && m.name.includes('Paint_Giallo_Auge')) {
+                paintMaterials.push(m);
+              }
+              if (m.name && (m.name.includes('LED_') || m.name.includes('Display_'))) {
+                ledMaterials.push({ mat: m, baseIntensity: m.emissiveIntensity || 2.0 });
+              }
+            });
+          }
+        });
+        scene.add(carRoot);
+        progressEl.style.width = '100%';
+        setTimeout(() => document.getElementById('loader').classList.add('done'), 260);
+      },
+      (xhr) => {
+        if (xhr.total) {
+          const pct = Math.min(96, Math.round((xhr.loaded / xhr.total) * 100));
+          progressEl.style.width = `${pct}%`;
+          loaderSub.textContent = `Loading 3D Studio Model... ${pct}%`;
+        }
+      },
+      (err) => {
+        console.error('Failed to load GLB:', err);
+        loaderSub.textContent = 'Unable to load 3D model — check Studio Gallery tab.';
+      }
+    );
+
+    // Smooth Camera Transition System
+    let camAnim = null;
+    function flyTo(presetKey) {
+      const p = CAM_PRESETS[presetKey];
+      if (!p) return;
+      camAnim = {
+        startPos: camera.position.clone(),
+        endPos: new THREE.Vector3(...p.pos),
+        startTgt: controls.target.clone(),
+        endTgt: new THREE.Vector3(...p.target),
+        t: 0,
+      };
+      // Pause turntable automatically in interior/macro closeups so user can inspect cleanly
+      if (presetKey === 'interior' || presetKey === 'wheel') {
+        controls.autoRotate = false;
+        document.getElementById('toggle-rotate').classList.remove('on');
+      }
+    }
+
+    // Build Paint Swatches
+    const swatchGrid = document.getElementById('swatch-grid');
+    const paintNameEl = document.getElementById('paint-name');
+    PAINTS.forEach((p, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'swatch' + (idx === 0 ? ' active' : '');
+      btn.style.background = p.hex;
+      btn.title = p.name;
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.swatch').forEach(s => s.classList.remove('active'));
+        btn.classList.add('active');
+        paintNameEl.textContent = p.name;
+        paintMaterials.forEach((m) => {
+          m.color.setHex(p.color);
+          m.metalness = p.metal;
+          m.roughness = p.rough;
+          m.needsUpdate = true;
+        });
+      });
+      swatchGrid.appendChild(btn);
+    });
+
+    // Camera Buttons
+    document.querySelectorAll('.cam-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.cam-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        flyTo(btn.dataset.cam);
+      });
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      document.querySelectorAll('.cam-btn').forEach(b => b.classList.remove('active'));
+      document.querySelector('.cam-btn[data-cam="front34"]').classList.add('active');
+      flyTo('front34');
+    });
+
+    document.getElementById('btn-fullscreen').addEventListener('click', () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    });
+
+    // Toggles
+    const btnRotate = document.getElementById('toggle-rotate');
+    btnRotate.addEventListener('click', () => {
+      controls.autoRotate = !controls.autoRotate;
+      btnRotate.classList.toggle('on', controls.autoRotate);
+    });
+
+    let lightsOn = true;
+    const btnLights = document.getElementById('toggle-lights');
+    btnLights.addEventListener('click', () => {
+      lightsOn = !lightsOn;
+      btnLights.classList.toggle('on', lightsOn);
+      ledMaterials.forEach(({ mat, baseIntensity }) => {
+        mat.emissiveIntensity = lightsOn ? baseIntensity : 0.0;
+      });
+    });
+
+    let wireOn = false;
+    const btnWire = document.getElementById('toggle-wire');
+    btnWire.addEventListener('click', () => {
+      wireOn = !wireOn;
+      btnWire.classList.toggle('on', wireOn);
+      allMeshes.forEach((mesh) => {
+        const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+        mats.forEach((m) => { if (m) m.wireframe = wireOn; });
+      });
+    });
+
+    // Navigation Tabs (3D / Studio Gallery / Specs)
+    const sidePanel = document.getElementById('side-panel');
+    const bottomHud = document.getElementById('bottom-hud');
+    const hintBadge = document.getElementById('hint-badge');
+    const galleryView = document.getElementById('gallery-view');
+    const specsView = document.getElementById('specs-view');
+
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const tab = btn.dataset.tab;
+        galleryView.classList.toggle('open', tab === 'gallery');
+        specsView.classList.toggle('open', tab === 'specs');
+        const is3D = tab === '3d';
+        sidePanel.classList.toggle('hidden', !is3D);
+        bottomHud.classList.toggle('hidden', !is3D);
+        hintBadge.style.display = is3D ? 'block' : 'none';
+      });
+    });
+
+    // Populate 2560x1440 Studio Gallery & Lightbox
+    const galleryGrid = document.getElementById('gallery-grid');
+    const lightbox = document.getElementById('lightbox');
+    const lbImg = document.getElementById('lb-img');
+    const lbTitle = document.getElementById('lb-title');
+    const lbDownload = document.getElementById('lb-download');
+    let lbIndex = 0;
+
+    function openLightbox(idx) {
+      lbIndex = (idx + SHOTS.length) % SHOTS.length;
+      const s = SHOTS[lbIndex];
+      const fullUrl = `./renders/${s.id}.jpg`;
+      lbImg.src = fullUrl;
+      lbTitle.textContent = s.title;
+      lbDownload.href = fullUrl;
+      lbDownload.download = `${s.id}_2560x1440.jpg`;
+      lightbox.classList.add('open');
+    }
+
+    SHOTS.forEach((s, idx) => {
+      const card = document.createElement('div');
+      card.className = 'shot-card';
+      card.innerHTML = `
+        <img src="./renders/${s.id}_thumb.jpg" alt="${s.title}" loading="lazy" />
+        <div class="shot-meta">
+          <div class="shot-title">${s.title}</div>
+          <div class="shot-res">2560 &times; 1440</div>
+        </div>
+      `;
+      card.addEventListener('click', () => openLightbox(idx));
+      galleryGrid.appendChild(card);
+    });
+
+    document.getElementById('lb-prev').addEventListener('click', () => openLightbox(lbIndex - 1));
+    document.getElementById('lb-next').addEventListener('click', () => openLightbox(lbIndex + 1));
+    document.getElementById('lb-close').addEventListener('click', () => lightbox.classList.remove('open'));
+    lightbox.addEventListener('click', (e) => { if (e.target === lightbox) lightbox.classList.remove('open'); });
+    window.addEventListener('keydown', (e) => {
+      if (!lightbox.classList.contains('open')) return;
+      if (e.key === 'Escape') lightbox.classList.remove('open');
+      if (e.key === 'ArrowRight') openLightbox(lbIndex + 1);
+      if (e.key === 'ArrowLeft') openLightbox(lbIndex - 1);
+    });
+
+    // Resize & Render Loop
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    controls.addEventListener('start', () => { camAnim = null; });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (camAnim) {
+        camAnim.t = Math.min(1, camAnim.t + 0.045);
+        const ease = 1 - Math.pow(1 - camAnim.t, 3);
+        camera.position.lerpVectors(camAnim.startPos, camAnim.endPos, ease);
+        controls.target.lerpVectors(camAnim.startTgt, camAnim.endTgt, ease);
+        if (camAnim.t >= 1) camAnim = null;
+      }
+      controls.update();
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
