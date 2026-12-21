@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <title>Lamborghini Urus — Interactive 3D Studio Showroom</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -20,12 +22,13 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
-      width: 100%; height: 100%;
+      width: 100%; height: 100%; height: 100dvh;
       background: var(--bg);
       color: var(--text);
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       overflow: hidden;
       -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
     }
 
     #viewport {
@@ -33,6 +36,7 @@
       inset: 0;
       width: 100%;
       height: 100%;
+      height: 100dvh;
       background: radial-gradient(circle at 50% 42%, #181c24 0%, #090b0f 58%, #040507 100%);
     }
 
@@ -48,6 +52,7 @@
       background: linear-gradient(180deg, rgba(5, 6, 8, 0.92) 0%, rgba(5, 6, 8, 0) 100%);
       z-index: 20;
       pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.3s ease;
     }
     .topbar > * { pointer-events: auto; }
 
@@ -503,13 +508,69 @@
     .spec-row span:first-child { color: var(--muted); }
     .spec-row span:last-child { font-weight: 600; color: #fff; text-align: right; }
 
+    /* Immersive Fullscreen Mode */
+    .hint-badge {
+      transition: opacity 0.25s ease;
+    }
+    body.is-fullscreen .topbar {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-16px);
+    }
+    body.is-fullscreen .side-panel {
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-18px, -50%);
+    }
+    body.is-fullscreen .bottom-hud,
+    body.is-fullscreen .hint-badge {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .fs-exit-btn {
+      position: fixed;
+      top: max(16px, env(safe-area-inset-top));
+      right: max(16px, env(safe-area-inset-right));
+      z-index: 30;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(10, 12, 16, 0.65);
+      backdrop-filter: blur(12px);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-8px);
+      transition: opacity 0.25s ease, transform 0.25s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+    body.is-fullscreen .fs-exit-btn {
+      opacity: 0.85;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+    .fs-exit-btn:hover {
+      opacity: 1;
+      border-color: rgba(234, 179, 8, 0.6);
+      color: var(--accent);
+    }
+
     @media (max-width: 820px) {
       .side-panel {
         left: 12px; right: 12px; bottom: 12px; top: auto;
         transform: none; width: auto;
         padding: 12px 14px; gap: 12px;
       }
-      .side-panel.hidden { transform: translateY(20px); }
+      .side-panel.hidden,
+      body.is-fullscreen .side-panel { transform: translateY(24px); }
       .bottom-hud, .hint-badge { display: none; }
       .topbar { padding: 0 14px; }
       .brand-sub { display: none; }
@@ -608,7 +669,8 @@
     <div class="stat"><div class="stat-val">23<span>&quot;</span></div><div class="stat-lbl">Taigete Forged Alloy</div></div>
   </div>
 
-  <div class="hint-badge" id="hint-badge">Drag to orbit &middot; Scroll to zoom &middot; Right-drag to pan</div>
+  <div class="hint-badge" id="hint-badge">Tap screen for fullscreen &middot; Drag to orbit &middot; Scroll to zoom</div>
+  <button class="fs-exit-btn" id="btn-fs-exit" title="Exit fullscreen">&#x2715; Exit Fullscreen</button>
 
   <!-- 2560x1440 Studio Photography Gallery -->
   <section id="gallery-view">
@@ -898,9 +960,129 @@
       flyTo('front34');
     });
 
-    document.getElementById('btn-fullscreen').addEventListener('click', () => {
-      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
-      else document.exitFullscreen?.();
+    // Fullscreen & Immersive Touch-to-Fullscreen System
+    const btnFullscreen = document.getElementById('btn-fullscreen');
+    const btnFsExit = document.getElementById('btn-fs-exit');
+    let activeTab = '3d';
+    let isImmersiveFS = false;
+    let wasNativeFS = false;
+
+    function getNativeFS() {
+      return document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement || null;
+    }
+
+    function requestNativeFS() {
+      const el = document.documentElement;
+      const fn = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+      if (fn) {
+        try {
+          const res = fn.call(el);
+          if (res && typeof res.catch === 'function') res.catch(() => {});
+        } catch (_) {}
+      }
+    }
+
+    function exitNativeFS() {
+      const fn = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+      if (fn && getNativeFS()) {
+        try {
+          const res = fn.call(document);
+          if (res && typeof res.catch === 'function') res.catch(() => {});
+        } catch (_) {}
+      }
+    }
+
+    function handleResize() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }
+
+    function setFullscreenState(enabled) {
+      isImmersiveFS = enabled;
+      document.body.classList.toggle('is-fullscreen', enabled);
+      btnFullscreen.textContent = enabled ? 'Exit Fullscreen' : 'Fullscreen';
+      btnFullscreen.classList.toggle('active', enabled);
+    }
+
+    function enterFullscreen() {
+      setFullscreenState(true);
+      if (!getNativeFS()) requestNativeFS();
+      requestAnimationFrame(handleResize);
+    }
+
+    function exitFullscreen() {
+      setFullscreenState(false);
+      if (getNativeFS()) exitNativeFS();
+      requestAnimationFrame(handleResize);
+    }
+
+    function toggleFullscreen() {
+      if (isImmersiveFS || getNativeFS()) exitFullscreen();
+      else enterFullscreen();
+    }
+
+    btnFullscreen.addEventListener('click', toggleFullscreen);
+    btnFsExit.addEventListener('click', (e) => {
+      e.stopPropagation();
+      exitFullscreen();
+    });
+
+    function onNativeFSChange() {
+      const nowNative = !!getNativeFS();
+      if (nowNative) {
+        wasNativeFS = true;
+        setFullscreenState(true);
+      } else if (wasNativeFS) {
+        wasNativeFS = false;
+        setFullscreenState(false);
+      }
+      handleResize();
+    }
+    document.addEventListener('fullscreenchange', onNativeFSChange);
+    document.addEventListener('webkitfullscreenchange', onNativeFSChange);
+
+    // Tap / Touch anywhere on the 3D canvas to toggle fullscreen (ignores orbit drags & pinch zoom)
+    const activePointers = new Set();
+    let tapStart = null;
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      activePointers.add(e.pointerId);
+      if (activePointers.size === 1) {
+        tapStart = { x: e.clientX, y: e.clientY, time: performance.now(), moved: false, multi: false };
+      } else if (tapStart) {
+        tapStart.multi = true;
+      }
+    });
+
+    renderer.domElement.addEventListener('pointermove', (e) => {
+      if (tapStart && !tapStart.moved) {
+        if (Math.hypot(e.clientX - tapStart.x, e.clientY - tapStart.y) > 12) {
+          tapStart.moved = true;
+        }
+      }
+    });
+
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      activePointers.delete(e.pointerId);
+      const isCleanTap =
+        tapStart &&
+        !tapStart.moved &&
+        !tapStart.multi &&
+        activePointers.size === 0 &&
+        (performance.now() - tapStart.time) < 450 &&
+        (e.pointerType !== 'mouse' || e.button === 0);
+      tapStart = null;
+      if (isCleanTap && activeTab === '3d' && !lightbox.classList.contains('open')) {
+        toggleFullscreen();
+      }
+    });
+
+    renderer.domElement.addEventListener('pointercancel', (e) => {
+      activePointers.delete(e.pointerId);
+      tapStart = null;
     });
 
     // Toggles
@@ -943,6 +1125,7 @@
         document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         const tab = btn.dataset.tab;
+        activeTab = tab;
         galleryView.classList.toggle('open', tab === 'gallery');
         specsView.classList.toggle('open', tab === 'specs');
         const is3D = tab === '3d';
@@ -990,18 +1173,18 @@
     document.getElementById('lb-close').addEventListener('click', () => lightbox.classList.remove('open'));
     lightbox.addEventListener('click', (e) => { if (e.target === lightbox) lightbox.classList.remove('open'); });
     window.addEventListener('keydown', (e) => {
-      if (!lightbox.classList.contains('open')) return;
-      if (e.key === 'Escape') lightbox.classList.remove('open');
-      if (e.key === 'ArrowRight') openLightbox(lbIndex + 1);
-      if (e.key === 'ArrowLeft') openLightbox(lbIndex - 1);
+      if (lightbox.classList.contains('open')) {
+        if (e.key === 'Escape') lightbox.classList.remove('open');
+        if (e.key === 'ArrowRight') openLightbox(lbIndex + 1);
+        if (e.key === 'ArrowLeft') openLightbox(lbIndex - 1);
+        return;
+      }
+      if (e.key === 'Escape' && isImmersiveFS) exitFullscreen();
     });
 
     // Resize & Render Loop
-    window.addEventListener('resize', () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
+    window.addEventListener('resize', handleResize);
+    window.visualViewport?.addEventListener('resize', handleResize);
 
     controls.addEventListener('start', () => { camAnim = null; });
 
