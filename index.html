@@ -363,6 +363,9 @@
       color: var(--muted);
       letter-spacing: 0.16em;
       text-transform: uppercase;
+      text-align: center;
+      padding: 0 24px;
+      line-height: 1.5;
     }
 
     /* Fullscreen Studio Gallery View */
@@ -738,7 +741,6 @@
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-    import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
     const PAINTS = [
@@ -852,22 +854,19 @@
     ring.position.y = 0.003;
     scene.add(ring);
 
-    // Load Draco-Compressed Lamborghini Urus GLB
+    // Load Standard Binary Lamborghini Urus GLB (no external Draco WASM dependency)
     let carRoot = null;
     const paintMaterials = [];
     const ledMaterials = [];
     const allMeshes = [];
 
-    const dracoLoader = new DRACOLoader();
-    dracoLoader.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/draco/gltf/');
     const loader = new GLTFLoader();
-    loader.setDRACOLoader(dracoLoader);
 
     const progressEl = document.getElementById('progress-fill');
     const loaderSub = document.getElementById('loader-sub');
 
     loader.load(
-      './models/lamborghini_urus.glb',
+      './models/lamborghini_urus.glb?v=2',
       (gltf) => {
         carRoot = gltf.scene;
         carRoot.traverse((child) => {
@@ -900,7 +899,8 @@
       },
       (err) => {
         console.error('Failed to load GLB:', err);
-        loaderSub.textContent = 'Unable to load 3D model — check Studio Gallery tab.';
+        const detail = err?.message || (err?.target?.status ? `HTTP ${err.target.status}` : 'Network/parse error');
+        loaderSub.textContent = `Unable to load 3D model (${detail}). Check Studio Gallery tab.`;
       }
     );
 
