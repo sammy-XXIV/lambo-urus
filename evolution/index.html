@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%230d0e11' stroke='%23cbb089' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23cbb089'/%3E%3C/svg%3E"
+    />
+    <title>Human Evolution — Photorealistic 3D Paleoanthropological Exhibition</title>
+    <meta
+      name="description"
+      content="Museum-quality interactive 3D paleoanthropological reconstruction visualizing continuous craniofacial evolution from early Miocene primates to modern Homo sapiens."
+    />
+    <script type="module" crossorigin src="./assets/index-CAfmz4nC.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BkUTVzye.css">
+  </head>
+  <body>
+    <div id="app">
+      <!-- Full-screen Three.js WebGL2 Museum Viewport -->
+      <canvas id="scene-canvas" aria-label="Interactive 3D paleoanthropological hominid reconstruction"></canvas>
+
+      <!-- Calibrated Anatomical Scale Reference Overlay (subtle museum hairline grid) -->
+      <div id="scale-overlay" class="scale-overlay" aria-hidden="true">
+        <div class="scale-axis">
+          <span class="scale-tick" style="top: 12%"><span>25 cm</span></span>
+          <span class="scale-tick" style="top: 26%"><span>20 cm</span></span>
+          <span class="scale-tick is-datum" style="top: 40%"><span>15 cm &mdash; FRANKFURT PLANE</span></span>
+          <span class="scale-tick" style="top: 54%"><span>10 cm</span></span>
+          <span class="scale-tick" style="top: 68%"><span>5 cm</span></span>
+          <span class="scale-tick" style="top: 82%"><span>0 cm</span></span>
+        </div>
+      </div>
+
+      <!-- Subtle museum spotlight vignette -->
+      <div class="vignette" aria-hidden="true"></div>
+
+      <!-- Minimal Loading Curtain -->
+      <div id="loader" class="loader" role="status" aria-live="polite">
+        <div class="loader-inner">
+          <div class="loader-title">HOMININ CRANIAL EVOLUTION</div>
+          <div class="loader-bar-track">
+            <div id="loader-bar" class="loader-bar-fill"></div>
+          </div>
+          <div id="loader-label" class="loader-sub">Loading anatomical reconstructions &amp; morph fields</div>
+        </div>
+      </div>
+
+      <!-- Minimal Museum Masthead -->
+      <header class="masthead">
+        <div class="masthead-left">
+          <h1 class="brand-title">HOMININ CRANIAL EVOLUTION</h1>
+          <span class="brand-sub mono">PALEOANTHROPOLOGICAL 3D RECONSTRUCTION ARCHIVE</span>
+        </div>
+        <div class="masthead-right">
+          <p class="masthead-note">Illustrative evolutionary branches &mdash; not a linear lineage</p>
+          <button id="scale-toggle" class="scale-toggle mono" type="button" aria-pressed="true">
+            SCALE REF: ON
+          </button>
+          <button id="hud-toggle" class="scale-toggle mono" type="button" aria-pressed="true">
+            HUD: ON
+          </button>
+        </div>
+      </header>
+
+      <!-- Subtle floating interaction cue -->
+      <div id="scroll-hint" class="scroll-hint mono" aria-hidden="true">
+        <span class="hint-line"></span>
+        <span>DRAG TIMELINE OR SCROLL HORIZONTALLY</span>
+        <span class="hint-arrow">&rarr;</span>
+      </div>
+
+      <!-- Museum Scientific Specimen Readout (left gallery column) -->
+      <section id="stage-readout" class="stage-readout" aria-live="polite">
+        <div class="stage-meta-row mono">
+          <span id="stage-index">01 / 07</span>
+          <span class="meta-dot">&middot;</span>
+          <span id="stage-era" class="era-text">~6.5 – 5.5 Ma</span>
+          <span class="meta-dot">&middot;</span>
+          <span id="stage-epoch" class="epoch-text">Late Miocene</span>
+        </div>
+        <h2 id="stage-label" class="stage-label">Early Primate Ancestor</h2>
+        <p id="stage-scientific" class="stage-scientific">Sahelanthropus / Ardipithecus-grade</p>
+        <p id="stage-summary" class="stage-summary"></p>
+
+        <ul id="stage-traits" class="stage-traits"></ul>
+
+        <div class="stage-metrics mono">
+          <div class="metric">
+            <span class="metric-k">CRANIAL CAPACITY</span>
+            <span id="stat-cranial" class="metric-v">350 – 400 cc</span>
+          </div>
+          <div class="metric">
+            <span class="metric-k">FACIAL ANGLE</span>
+            <span id="stat-angle" class="metric-v">54°</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Primary Interaction: Horizontal Evolutionary Timeline Scrollbar -->
+      <nav class="timeline-shell" aria-label="Evolutionary timeline">
+        <div id="era-markers" class="era-markers"></div>
+
+        <div
+          id="scrollbar-track"
+          class="scrollbar-track"
+          role="slider"
+          aria-label="Evolutionary timeline position"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+          tabindex="0"
+        >
+          <div class="scrollbar-rail"></div>
+          <div id="scrollbar-progress" class="scrollbar-progress"></div>
+          <div id="scrollbar-thumb" class="scrollbar-thumb" aria-hidden="true">
+            <span class="thumb-grip"></span>
+            <span class="thumb-grip"></span>
+            <span class="thumb-grip"></span>
+          </div>
+        </div>
+
+        <div class="timeline-axis mono">
+          <span>6.5 Ma &mdash; LATE MIOCENE</span>
+          <span id="branch-note" class="branch-note-inline">Illustrative basal hominid ancestor grade</span>
+          <span>PRESENT &mdash; HOLOCENE</span>
+        </div>
+      </nav>
+    </div>
+
+  </body>
+</html>

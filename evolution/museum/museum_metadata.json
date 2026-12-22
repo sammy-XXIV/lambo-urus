@@ -1,0 +1,139 @@
+{
+  "maxFlowUv": 0.14,
+  "aspect": 0.75,
+  "stages": [
+    {
+      "id": "early_primate",
+      "index": 0,
+      "t": 0.0,
+      "label": "Early Primate Ancestor",
+      "scientific": "Sahelanthropus / Ardipithecus-grade",
+      "era": "~6.5 \u2013 5.5 Ma",
+      "epoch": "Late Miocene",
+      "cranial_cc": "350 \u2013 400 cc",
+      "facial_angle": "54\u00b0 (Strong Prognathism)",
+      "branch_note": "Illustrative basal hominid ancestor grade",
+      "summary": "Small-brained Miocene hominid characterized by a sharply sloping forehead, heavy supraorbital brow torus, pronounced forward-projecting muzzle, chinless mandible, and dense coarse body hair.",
+      "traits": [
+        "Small cranial capacity (~350\u2013400 cc)",
+        "Sharply sloping forehead & heavy brow torus",
+        "Pronounced forward-projecting muzzle & jaw",
+        "Dense coarse facial and body pelage"
+      ]
+    },
+    {
+      "id": "australopithecus",
+      "index": 1,
+      "t": 0.16666666666666666,
+      "label": "Australopithecus",
+      "scientific": "Australopithecus afarensis",
+      "era": "~3.9 \u2013 2.9 Ma",
+      "epoch": "Pliocene",
+      "cranial_cc": "430 \u2013 500 cc",
+      "facial_angle": "61\u00b0 (Subnasal Prognathism)",
+      "branch_note": "Habitual bipedal hominin branch retaining ancestral craniofacial traits",
+      "summary": "Modest braincase paired with a pronounced brow ridge, flared zygomatic cheekbones, flatter dish-shaped midface, and a strongly projecting lower jaw lacking a bony chin.",
+      "traits": [
+        "Small braincase (~430\u2013500 cc)",
+        "Pronounced brow ridge & flared cheekbones",
+        "Projecting jaw with flatter ape-like midface",
+        "Reduced facial hair around upper cheeks"
+      ]
+    },
+    {
+      "id": "homo_habilis",
+      "index": 2,
+      "t": 0.3333333333333333,
+      "label": "Homo habilis",
+      "scientific": "Homo habilis",
+      "era": "~2.4 \u2013 1.6 Ma",
+      "epoch": "Early Pleistocene",
+      "cranial_cc": "600 \u2013 680 cc",
+      "facial_angle": "68\u00b0 (Moderate Prognathism)",
+      "branch_note": "Early genus Homo associated with Oldowan stone-tool technology",
+      "summary": "Marked encephalization with a fuller, rounder braincase, noticeably reduced muzzle projection, lighter jaw architecture, and increasingly human-like orbital and nasal proportions.",
+      "traits": [
+        "Expanded cranial capacity (~600\u2013680 cc)",
+        "Visibly reduced muzzle & lighter mandible",
+        "More human-like facial and nasal proportions",
+        "Thinner pelage with coarse cranial hair"
+      ]
+    },
+    {
+      "id": "homo_erectus",
+      "index": 3,
+      "t": 0.5,
+      "label": "Homo erectus",
+      "scientific": "Homo erectus / ergaster",
+      "era": "~1.8 Ma \u2013 110 ka",
+      "epoch": "Early\u2013Mid Pleistocene",
+      "cranial_cc": "900 \u2013 1,100 cc",
+      "facial_angle": "74\u00b0 (Reduced Prognathism)",
+      "branch_note": "First wide-ranging hominin to disperse beyond Africa",
+      "summary": "Long, low-vaulted skull topped by a heavy continuous supraorbital brow ridge and receding forehead, paired with a projecting external nose, robust chinless jaw, and sweat-adapted bare skin.",
+      "traits": [
+        "Elongated low cranial vault (~900\u20131,100 cc)",
+        "Prominent continuous supraorbital brow ridge",
+        "Receding forehead & robust chinless jaw",
+        "External projecting nose & bare skin"
+      ]
+    },
+    {
+      "id": "homo_heidelbergensis",
+      "index": 4,
+      "t": 0.6666666666666666,
+      "label": "Homo heidelbergensis",
+      "scientific": "Homo heidelbergensis",
+      "era": "~600 \u2013 250 ka",
+      "epoch": "Middle Pleistocene",
+      "cranial_cc": "1,200 \u2013 1,300 cc",
+      "facial_angle": "78\u00b0 (Archaic Orthognathy)",
+      "branch_note": "Mid-Pleistocene mosaic near the common ancestry of Neanderthals and modern humans",
+      "summary": "Substantially expanded cranial volume combined with a massive double-arched brow ridge, broad powerful facial skeleton, wide nasal bridge, and deeply built jaw musculature.",
+      "traits": [
+        "Large braincase (~1,200\u20131,300 cc)",
+        "Massive double-arched supraorbital brow ridge",
+        "Broad powerful facial and zygomatic structure",
+        "Heavy jaw musculature & blunt chin"
+      ]
+    },
+    {
+      "id": "neanderthal",
+      "index": 5,
+      "t": 0.8333333333333334,
+      "label": "Neanderthal",
+      "scientific": "Homo neanderthalensis",
+      "era": "~400 \u2013 40 ka",
+      "epoch": "Late Pleistocene",
+      "cranial_cc": "1,400 \u2013 1,600 cc",
+      "facial_angle": "76\u00b0 (Midfacial Projection)",
+      "branch_note": "Cold-adapted Eurasian sister branch \u2014 parallel cousin, not a direct ancestor",
+      "summary": "Large elongated cranial vault extending rearward, unmistakable midfacial prognathism with swept-back cheekbones, a broad prominent cold-adapted nose, and a powerful receding jaw.",
+      "traits": [
+        "Large elongated braincase (~1,400\u20131,600 cc)",
+        "Distinctive midfacial projection & broad nose",
+        "Prominent double-arched brow & sloping forehead",
+        "Powerful jaw with receding chinless profile"
+      ]
+    },
+    {
+      "id": "modern_sapiens",
+      "index": 6,
+      "t": 1.0,
+      "label": "Modern Homo sapiens",
+      "scientific": "Homo sapiens sapiens",
+      "era": "~300 ka \u2013 Present",
+      "epoch": "Late Pleistocene \u2013 Holocene",
+      "cranial_cc": "1,350 \u2013 1,450 cc",
+      "facial_angle": "86\u00b0 (Orthognathic)",
+      "branch_note": "Sole surviving branch of the diverse hominin evolutionary tree",
+      "summary": "High, globular rounded cranial vault with a vertical forehead, minimal reduced brow ridge, flat retracted face tucked beneath the braincase, gracile jaw, and prominent bony chin.",
+      "traits": [
+        "High rounded globular vault (~1,350\u20131,450 cc)",
+        "Tall vertical forehead & reduced brow ridge",
+        "Flat orthognathic face & smaller gracile jaw",
+        "Distinctly prominent bony chin (mental eminence)"
+      ]
+    }
+  ]
+}
